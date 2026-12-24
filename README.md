@@ -1,22 +1,25 @@
-# 星夜圣诞树 · Starlit Christmas
+# Starlit Christmas · 星夜圣诞树
 
-一张可以离线打开的互动贺卡。湖面泛起涟漪，星光聚成一棵圣诞树。粉色星星点亮树梢，烟花升起，两束流光在夜空中画出一颗心。
+星光从湖面升起，绕成一棵圣诞树。粉星点亮树梢，两束流光在烟花中画出一颗心。
 
-![星夜里的圣诞树和粉色爱心](preview.webp)
+**[播放音乐版](https://tesla-yu.github.io/starlit-christmas/music.html)**　·　**[打开静音版](https://tesla-yu.github.io/starlit-christmas/)**
 
-## 打开贺卡
+![Merry Christmas · 愿每一场初雪，都有你在。](preview.webp)
 
-[下载 index.html](https://github.com/TESLA-YU/starlit-christmas/raw/refs/heads/main/index.html)，用浏览器打开即可。页面不需要安装依赖、启动服务器或联网。手机若只显示文件预览，请保存文件后使用系统浏览器打开。
+## 离线使用
 
-- 轻点或点击画面，在指尖绽放烟花。
-- 按住并滑动，沿途洒下星光。
-- 点击右上角的回放图标或按 **R**，从头播放。
+下载一个 HTML 文件，用浏览器打开即可。两个版本都没有指定收件人，也没有外部脚本、统计服务或字体下载。
 
-演出约 21 秒，之后保留飘雪和闪烁的圣诞树。系统启用「减少动态效果」时，页面先显示静态画面，可手动播放。
+| 版本 | 观看方式 | 源码 |
+| --- | --- | --- |
+| [下载音乐版](https://github.com/TESLA-YU/starlit-christmas/raw/refs/heads/main/music.html) | 轻点播放，音乐和动画一起开始。右上角可静音或重播。 | [music.html](music.html) |
+| [下载静音版](https://github.com/TESLA-YU/starlit-christmas/raw/refs/heads/main/index.html) | 不包含音轨，打开即播放。开启「减少动态效果」时先显示静态画面。 | [index.html](index.html) |
 
-## 改成你的祝福
+点击画面放烟花，按住滑动洒下星光。点击右上角的回放图标或按 **R** 重新播放。约 21 秒后，画面保留飘雪和闪烁的圣诞树。聊天工具中的文件预览若限制脚本，可使用上方在线链接或在系统浏览器中打开文件。
 
-用文本编辑器打开 [index.html](index.html)，找到 `<h1>圣诞快乐</h1>`，替换其中的文字即可。标题较长时可以调小样式中 `h1` 的字号和字距。页面没有音轨、外部字体或统计脚本。
+## 修改贺卡
+
+用文本编辑器打开对应文件。在 `<header>` 中修改 `<h1>` 的英文标题和 `<p>` 的祝福语。保存为 UTF-8 后在浏览器刷新查看。
 
 | 想调整的部分 | 在源码中查找 |
 | --- | --- |
@@ -26,8 +29,8 @@
 | 爱心轮廓和光束 | `heartPath`、`hearts` |
 | 横竖屏构图及像素预算 | `init`、`fit` |
 
-桌面浏览器优先使用 WebGL 2 批量绘制粒子。触控设备和不支持 WebGL 2 的浏览器使用 Canvas 2D。仓库中的效果图只用于本文预览。
+横屏画布最高 2560 × 1440，竖屏最高 1080 × 1920，实际尺寸根据窗口比例调整。桌面优先使用 WebGL 2，触控设备和不支持 WebGL 2 的浏览器使用 Canvas 2D。
 
 ## 许可
 
-[MIT](LICENSE) © 2026 TESLA-YU
+项目代码采用 [MIT](LICENSE) 许可，© 2026 TESLA-YU。音乐版嵌入的音频不在 MIT 许可范围内，相关权利归原权利人所有。需要纯代码时请使用静音版。

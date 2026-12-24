@@ -31,6 +31,7 @@ p{font-size:min(4.04vw,2.37vh)}
 <body>
 <main id="card">
   <canvas id="stage" aria-label="星空下的粒子圣诞树"></canvas>
+  <canvas id="reflection" aria-hidden="true"></canvas>
   <canvas id="fx" aria-hidden="true"></canvas>
   <header><h1 lang="en">Merry Christmas</h1><div class="star" aria-hidden="true"></div><p>愿每一场初雪，都有你在。</p></header>
     <button id="again" aria-label="重新播放" title="重新播放">
@@ -155,6 +156,50 @@ function lightPass(target){
 }
 
 // Layout is specified in tree heights. The rasterizer works in physical pixels.
+// Source-code reflections. Render a short strip once, then scroll it behind the greeting.
+function codeReflections(W,H,make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}){
+ const phone=W<=H;
+ const width=Math.ceil(W*(phone?.98:.40)),height=Math.ceil(H*(phone?.29:1));
+ const px=Math.max(8,Math.round(phone?Math.min(W*.0188,H*.0108):Math.min(W*.0089,H*.0152)));
+ const pitch=Math.round(px*1.41);
+ const lines=Lumiere.toString().split('function fir(')[1].split('function fireworksAt(')[0].split('\n');
+ lines[0]='function fir('+lines[0];
+ const count=Math.ceil(height/pitch)+44;
+ const src=make(width,pitch*count),ink=src.getContext('2d');
+ ink.font=px+'px Consolas, Menlo, monospace';ink.textBaseline='top';
+ const step=ink.measureText('0').width;
+ for(let i=0;i<count;i++){
+  const line=lines[i%lines.length];
+  let x=px*1.48;
+  const y=i*pitch;
+  for(const token of line.split(/(\b(?:const|let|for|return|function|if|else|new)\b|\b(?:sin|cos|exp|dot|mist|glint|sqrt|peak|floor|pow|abs)\b|\d*\.\d+|\d+)/)){
+   if(!token)continue;
+   ink.fillStyle=line.trim().startsWith('//')?'#75dccd':/^(const|let|for|return|function|if|else|new)$/.test(token)?'#bdacff':/^[.\d]/.test(token)?'#ffc397':/^(sin|cos|exp|dot|mist|glint|sqrt|peak|floor|pow|abs)$/.test(token)?'#85fde4':'#96ceff';
+   ink.fillText(token,x,y);x+=step*token.length;
+   if(x>width)break;
+  }
+ }
+ const strip=make(width,src.height),blur=strip.getContext('2d');
+ blur.filter='blur('+Math.max(.65,px*.072)+'px)';blur.drawImage(src,0,0);
+ const buf=make(width,height),b=buf.getContext('2d');
+ function mask(horizontal,stops){
+  const grad=b.createLinearGradient(0,0,horizontal?width:0,horizontal?0:height);
+  for(const [f,a] of stops)grad.addColorStop(f,'rgba(0,0,0,'+a+')');
+  return grad;
+ }
+ const side=mask(true,[[0,.78],[.12,1],[.47,.88],[.77,.46],[1,0]]);
+ const vertical=mask(false,phone?[[0,0],[.15,.34],[.32,.19],[.46,.29],[.57,.21],[.71,.32],[1,0]]:
+ [[0,0],[.08,.39],[.20,.35],[.31,.23],[.42,.16],[.50,.24],[.57,.18],[.73,.25],[.89,.36],[1,0]]);
+ return (g,t)=>{
+  const y=pitch*(1+Math.min(39,Math.max(0,t)*1.8));
+  b.globalCompositeOperation='source-over';b.clearRect(0,0,width,height);
+  b.drawImage(strip,0,y,width,height,0,0,width,height);
+  b.globalCompositeOperation='destination-in';b.fillStyle=side;b.fillRect(0,0,width,height);
+  b.fillStyle=vertical;b.fillRect(0,0,width,height);
+  g.save();g.globalCompositeOperation='lighter';g.drawImage(buf,0,0);g.restore();
+ };
+}
+
 function Lumiere(canvas){
 let gpu=null;
  const backdrop=document.createElement('canvas');
@@ -749,6 +794,14 @@ const canvas=el('fx'),ctx=canvas.getContext('2d');
 let w,h,dragging=false,particles=[];
 const rand=Math.random;
 const snow=Array.from({length:68},()=>[rand(),rand(),rand(),rand()*6.28]);
+const codeLayer=el('reflection'),codeContext=codeLayer.getContext('2d');
+let scrollCode,lastCodeTime=-1;
+function drawCode(t){
+  const time=gentle.matches?10:Math.min(t,21.25);
+  if(time>=lastCodeTime&&time-lastCodeTime<1/30)return;
+  codeContext.clearRect(0,0,codeLayer.width,codeLayer.height);
+  scrollCode(codeContext,time);lastCodeTime=time;
+}
 function fit(){
   w=card.clientWidth;h=card.clientHeight;if(!w||!h)return;
   // Scale the drawing buffer independently of CSS pixels.
@@ -756,6 +809,10 @@ function fit(){
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   ctx.setTransform(ratio,0,0,ratio,0,0);
   scene.init(canvas.width,canvas.height,"card");
+  codeLayer.width=Math.ceil(canvas.width*(w<=h?.98:.40));codeLayer.height=Math.ceil(canvas.height*(w<=h?.29:1));
+  codeLayer.style.width=codeLayer.width/ratio+'px';codeLayer.style.height=codeLayer.height/ratio+'px';
+  scrollCode=codeReflections(canvas.width,canvas.height);lastCodeTime=-1;
+  drawCode(active?liveTime(performance.now()):0);
   scene.paint(active?liveTime(performance.now()):gentle.matches?18.86:0,'pink',!gentle.matches&&w>h);
 }
 let resizeJob;window.addEventListener('resize',()=>{cancelAnimationFrame(resizeJob);resizeJob=requestAnimationFrame(fit)});
@@ -781,6 +838,7 @@ function draw(t){
   requestAnimationFrame(draw);
   if(!active||document.hidden||t-lastPlay<(scene.accelerated?15:29))return;
   const time=liveTime(t);
+  drawCode(time);
   scene.paint(time,'pink',!gentle.matches&&w>h);
 
   const dt=Math.min(.08,Math.max(0,(t-lastPlay)/1000));
